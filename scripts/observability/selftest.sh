@@ -261,5 +261,35 @@ fixture /api/v4/query_range <<<'{"status":"success","data":{"result":[{"queryNam
 out="$("$GM" --promql 'up' --from -6h --step 60s --summary 2>/dev/null)"
 ck "report names the step the backend actually used" '60 1980' "$(jq -r '"\(.window.step_s) \(.window.effective_step_s)"' <<<"$out")"
 
+# --- find-traces: resource attributes must be sent as type "resource", or they match nothing ------
+FT="$OBS/find-traces.sh"
+reset_fx
+fixture /api/v4/query_range <<<'{"status":"success","data":{"result":[{"queryName":"A","series":[{"labels":{},"values":[{"timestamp":1700000000000,"value":"3"}]}]}]}}'
+out="$("$FT" --service web --env prod --tag method=POST --since -1h 2>&1)"; ck "find-traces --env counts" 3 "$out"
+body="$(cat "$FAKE_DIR/body.json")"
+key_of() { jq -c --arg k "$1" '[.compositeQuery.builderQueries.A.filters.items[] | select(.key.key == $k)][0] | [.key.type, .value]' <<<"$body"; }
+ck "--env filters deployment.environment as a resource" '["resource","prod"]' "$(key_of deployment.environment)"
+ck "a span tag stays type tag" '["tag","POST"]' "$(key_of method)"
+no_secret "find-traces --env" "$out"
+"$FT" --tag method=POST --by deployment.environment --since -1h >/dev/null 2>&1
+ck "--by a resource attribute groups as a resource" resource \
+  "$(jq -r '.compositeQuery.builderQueries.A.groupBy[0].type' "$FAKE_DIR/body.json")"
+
+# --- ui-url: deep links are built by the provider impl, no network ------------------------------
+UU="$OBS/ui-url.sh"
+reset_fx
+T1=474635a87bd076aeb672bbcf59591a8c; T2=35ee3fb8fb1f8fc441bac2b40c944f9b
+out="$(SIGNOZ_BASE_URL=http://signoz.test/ "$UU" trace "$T1" 2>&1)"; ck "ui-url trace -> /trace/<id>, slash trimmed" "http://signoz.test/trace/$T1" "$out"
+out="$("$UU" trace "$T1" "$T2" 2>&1)"; ck "ui-url keeps order, one line per id" "http://signoz.test/trace/$T1
+http://signoz.test/trace/$T2" "$out"
+out="$("$UU" log x 2>&1)"; ck "ui-url: kind without a deep link -> empty line" "" "$out"
+out="$("$UU" trace nothex "$T1" 2>&1)"; ck "ui-url: non-hex id -> empty line, others kept" "
+http://signoz.test/trace/$T1" "$out"
+out="$("$UU" trace 'abc;rm' 2>&1)"; ck "ui-url: unsafe id -> empty line" "" "$out"
+"$UU" >/dev/null 2>&1; ck "ui-url: no args exits 2" 2 $?
+"$UU" trace >/dev/null 2>&1; ck "ui-url: kind without ids exits 2" 2 $?
+ck "ui-url makes no network call" "" "$(cat "$FAKE_DIR/argv.log" 2>/dev/null)"
+(unset SIGNOZ_BASE_URL; "$UU" trace "$T1" >/dev/null 2>&1); ck "ui-url: missing config exits non-zero" 1 $?
+
 printf '%d passed, %d failed\n' "$pass" "$fail"
 [[ $fail -eq 0 ]]

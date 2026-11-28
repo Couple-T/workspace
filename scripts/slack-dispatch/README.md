@@ -40,8 +40,11 @@ adapter. A Stop-hook backstop (below) covers the case where it can't.
 
 ## Prerequisites
 
-1. **Paradev host online.** `paradev status` → `running: true, healthy: true`. If
-   not: `paradev start`.
+1. **Paradev host online.** Standalone CLI (headless): `paradev status` → `running: true,
+   healthy: true`; if not, `paradev start`. Desktop app: the app runs the host service
+   itself, so its bundled CLI refuses `paradev start` and `paradev status` answers
+   `running: false, stale: true` even while the host is up — check `paradev hosts list`
+   for this machine with `online: local` instead, and open the app if it is missing.
 2. **Project + agent preset.** `paradev projects list` (the meta-repo →
    `SUPERSET_PROJECT_ID`), `paradev agents list --local` (confirm the `claude` preset).
 3. **Slack app** with Socket Mode — see `slack-app-manifest.yaml`. You need a bot
@@ -202,6 +205,22 @@ spam on the host.
   (worktreePath is null in its response), so the dispatcher polls `ws get` until the dir
   exists before writing `.aiworks/slack-context.json` — otherwise the Stop-hook backstop
   is silently disabled.
+
+## Following up a Night Watch post
+
+Mention the bot under a Night Watch post to dig further. Every prompt carries a short block
+telling the session to run `<root>/scripts/night-watch/run.sh brief <HH:MM>` first: it prints the
+Verdict file path, `brief_en`, the findings with their evidence ids, and the gaps. `HH:MM` is the
+slot printed in the post (local time, never the UTC thread timestamps). The session must never run
+`tick` or `loop`, and never hand-edit `agent_logs/night-watch/`. The only writes it may make there are
+`run.sh resolve <HH:MM|latest> <N> --note "<one line>"` and `run.sh unresolve <id>`: it resolves a
+finding only when its investigation concludes the finding is safe, never when unsure, adds `--alert`
+for an ALERT finding only when a person in the thread asked, and tells the thread when the mark
+expires and how to undo it. Later Ticks then drop a repeat of that finding (see the Night Watch README).
+
+Permission: no repo allow rule covers `run.sh brief` or `run.sh resolve`. The session runs under the
+Paradev agent preset, which is defined outside this repo; if that preset does not bypass permissions,
+both commands are denied headless. Adding `Bash(*scripts/night-watch/run.sh *)` is the owner's call.
 
 ## The post-back summary — short by contract
 
@@ -391,6 +410,7 @@ project's setup or reuse worktrees if this is too heavy for your usage.
 | `aiworks_dispatch/config.py` | env → typed `Config`, fail-fast |
 | `aiworks_dispatch/correlation.py` | `CorrelationContext`, id + git-safe slug |
 | `aiworks_dispatch/prompt.py` | trusted preamble + untrusted request block |
+| `selftest.sh` | stdlib-only prompt checks (`scripts/slack-dispatch/selftest.sh`) |
 | `aiworks_dispatch/store.py` | Redis dedup + correlation/outcome store + thread mapping/busy |
 | `aiworks_dispatch/clear_busy.py` | Stop-hook helper: free a thread's busy flag |
 | `aiworks_dispatch/dispatcher.py` | `Dispatcher` interface + `ParadevLocalDispatcher` |
