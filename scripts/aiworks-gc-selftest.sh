@@ -24,6 +24,9 @@ pass() { PASS=$((PASS+1)); printf '  %s✓%s %s\n' "$c_ok" "$c_off" "$1"; }
 fail() { FAIL=$((FAIL+1)); printf '  %s✗%s %s\n' "$c_err" "$c_off" "$1"; }
 check() { if [[ "$2" == "$3" ]]; then pass "$1"; else fail "$1  (want '$3', got '$2')"; fi; }
 
+# Hermetic: without this the GC would also sweep the real workspace this script lives in.
+export AIWORKS_GC_ROOT=""
+
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"; kill %1 2>/dev/null' EXIT
 
 # ── source the predicates under test ─────────────────────────────────────────────
@@ -121,18 +124,60 @@ out="$(PATH="$TMP/bin:$PATH" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" -
 grep -q "nothing to clear under $D/empty" <<<"$out" && r=said || r=silent
 check "a root that yields nothing says so instead of staying silent" "$r" "said"
 
+# ── the workspace is an implicit --path root ─────────────────────────────────────
+echo "── --artifacts sweeps the workspace itself"
+W="$TMP/ws"; mkdir -p "$W/svc/target" "$W/.claude/worktrees"
+touch "$W/svc/Cargo.toml" "$W/svc/target/x"
+find "$W" -exec touch -t 202001010000 {} +
+out="$(PATH="$TMP/bin:$PATH" AIWORKS_GC_ROOT="$W" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" --artifacts 2>&1)"
+[[ "$VERBOSE" -eq 1 ]] && printf '%s\n' "$out" | sed 's/^/      /'
+[[ -d "$W/svc/target" ]] && r=present || r=gone
+check "a primary clone's idle target/ is cleared with no --path" "$r" "gone"
+
+# ── --claude: Claude Code worktrees ──────────────────────────────────────────────
+echo "── --claude reaps idle Claude Code worktrees"
+git init -q "$W" && git -C "$W" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+for n in idle dirty fresh busy; do git -C "$W" worktree add -q -b "wt-$n" "$W/.claude/worktrees/$n" 2>/dev/null; done
+echo x > "$W/.claude/worktrees/dirty/uncommitted"
+git -C "$W" worktree lock "$W/.claude/worktrees/idle"
+find "$W/.claude/worktrees/idle" "$W/.claude/worktrees/dirty" "$W/.claude/worktrees/busy" -exec touch -t 202001010000 {} +
+( cd "$W/.claude/worktrees/busy" && sleep 60 ) &
+sleep 1
+run_claude() { PATH="$TMP/bin:$PATH" AIWORKS_GC_ROOT="$W" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" --claude "$@" 2>&1; }
+run_claude -n >/dev/null
+[[ -d "$W/.claude/worktrees/idle" ]] && r=present || r=gone
+check "--claude -n removes nothing" "$r" "present"
+out="$(run_claude)"
+[[ "$VERBOSE" -eq 1 ]] && printf '%s\n' "$out" | sed 's/^/      /'
+[[ -d "$W/.claude/worktrees/idle" ]] && r=present || r=gone
+check "an idle, clean worktree is removed (stale lock included)" "$r" "gone"
+git -C "$W" worktree list | grep -q '/idle ' && r=registered || r=pruned
+check "its git registration is gone too" "$r" "pruned"
+[[ -d "$W/.claude/worktrees/dirty" ]] && r=present || r=gone
+check "a worktree with uncommitted work is KEPT" "$r" "present"
+[[ -d "$W/.claude/worktrees/fresh" ]] && r=present || r=gone
+check "a worktree touched inside the TTL is KEPT" "$r" "present"
+out="$(run_claude --force)"
+[[ -d "$W/.claude/worktrees/busy" ]] && r=present || r=gone
+check "a worktree with a process inside survives --force" "$r" "present"
+[[ -d "$W/.claude/worktrees/dirty" ]] && r=present || r=gone
+check "--force does remove the dirty one" "$r" "gone"
+
 # ── --caches: host tool caches ───────────────────────────────────────────────────
 echo "── --caches"
 
 CALLS="$TMP/calls"; mkdir -p "$TMP/cache/uv" "$TMP/home/.cache/puppeteer"
 echo x > "$TMP/cache/uv/blob"; echo x > "$TMP/home/.cache/puppeteer/blob"
-for t in uv pnpm npm; do
+mkdir -p "$TMP/cache/brew" "$TMP/home/Library/Developer/Xcode/DerivedData/App"
+printf '#!/usr/bin/env bash\nexit "${XCODE_UP:-1}"\n' > "$TMP/bin/pgrep"; chmod +x "$TMP/bin/pgrep"
+for t in uv pnpm npm brew; do
   cat > "$TMP/bin/$t" <<EOF
 #!/usr/bin/env bash
 case "\$*" in
   "cache dir")        echo "$TMP/cache/uv"; exit 0 ;;
   "store path")       echo "$TMP/cache/pnpm"; exit 0 ;;
   "config get cache") echo "$TMP/cache/npm"; exit 0 ;;
+  "--cache")          echo "$TMP/cache/brew"; exit 0 ;;
 esac
 echo "$t \$* UV_LOCK_TIMEOUT=\${UV_LOCK_TIMEOUT:-}" >> "$CALLS"
 [[ "\${FAIL:-}" == "$t" ]] && exit 1
@@ -148,6 +193,10 @@ run_caches -n >/dev/null
 check "--caches -n runs no clearing command" "$r" "idle"
 [[ -d "$TMP/home/.cache/puppeteer" ]] && r=present || r=gone
 check "--caches -n leaves puppeteer alone" "$r" "present"
+out="$(XCODE_UP=0 run_caches)"
+grep -q 'skip  Xcode DerivedData' <<<"$out" && r=skipped || r=cleared
+[[ -d "$TMP/home/Library/Developer/Xcode/DerivedData" ]] || r=cleared
+check "DerivedData is KEPT while Xcode runs" "$r" "skipped"
 
 out="$(FAIL=uv run_caches)"; rc=$?
 [[ "$VERBOSE" -eq 1 ]] && printf '%s\n' "$out" | sed 's/^/      /'
@@ -162,6 +211,10 @@ grep -q '^npm cache clean --force' "$CALLS" && r=yes || r=no
 check "npm cache is cleaned" "$r" "yes"
 [[ -d "$TMP/home/.cache/puppeteer" ]] && r=present || r=gone
 check "puppeteer browsers are removed" "$r" "gone"
+grep -q '^brew cleanup --prune=all -s' "$CALLS" && r=yes || r=no
+check "Homebrew is cleaned" "$r" "yes"
+[[ -d "$TMP/home/Library/Developer/Xcode/DerivedData" ]] && r=present || r=gone
+check "Xcode DerivedData is removed" "$r" "gone"
 
 # ── --docker: the safe subset only ───────────────────────────────────────────────
 echo "── --docker"
@@ -169,7 +222,12 @@ echo "── --docker"
 cat > "$TMP/bin/docker" <<EOF
 #!/usr/bin/env bash
 [[ "\$1" == info ]] && { [[ -n "\${DOCKER_DOWN:-}" ]] && exit 1; exit 0; }
-[[ "\$1 \$2" == "system df" ]] && { echo "TYPE TOTAL"; exit 0; }
+if [[ "\$1 \$2" == "system df" ]]; then
+  [[ " \$* " == *" -v "* ]] || { echo "TYPE TOTAL"; exit 0; }
+  # a build cache nobody mounts · a database nobody mounts · a build cache a container holds
+  echo '[{"Name":"svc_target","Links":"0","Size":"2GB"},{"Name":"test_db_shard-1","Links":"0","Size":"300MB"},{"Name":"live_target","Links":"1","Size":"1GB"}]'
+  exit 0
+fi
 echo "docker \$*" >> "$CALLS"
 echo "Total:  0B"
 exit 0
@@ -178,22 +236,46 @@ chmod +x "$TMP/bin/docker"
 run_docker() { PATH="$TMP/bin:$PATH" HOME="$TMP/home" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" --docker "$@" 2>&1; }
 
 : > "$CALLS"
-run_docker -n >/dev/null
+out="$(run_docker -n)"
 [[ -s "$CALLS" ]] && r=ran || r=idle
 check "--docker -n prunes nothing" "$r" "idle"
+grep -q 'would remove  volume svc_target' <<<"$out" && r=yes || r=no
+check "--docker -n reports the unattached build-cache volume" "$r" "yes"
+grep -q 'reclaimable: 1.9 GiB' <<<"$out" && r=yes || r=no
+check "its size counts toward the reclaimable total" "$r" "yes"
 
 : > "$CALLS"
 out="$(run_docker)"
 [[ "$VERBOSE" -eq 1 ]] && printf '%s\n' "$out" | sed 's/^/      /'
 grep -q '^docker builder prune -f$' "$CALLS" && r=yes || r=no
 check "build cache is pruned" "$r" "yes"
-grep -q '^docker image prune -f$' "$CALLS" && r=yes || r=no
-check "dangling images are pruned" "$r" "yes"
-# Safe subset: no volume prune, no -a (that would take tagged images with it).
-grep -q -E 'volume|system prune| -a' "$CALLS" && r=reached || r=safe
-check "volumes and tagged images are never touched" "$r" "safe"
-grep -q 'docker volume prune' <<<"$out" && r=yes || r=no
-check "the further-cleaning hints are printed" "$r" "yes"
+grep -q '^docker image prune -a -f$' "$CALLS" && r=yes || r=no
+check "images no container uses are pruned" "$r" "yes"
+grep -q '^docker volume rm svc_target$' "$CALLS" && r=yes || r=no
+check "an unattached build-cache volume is removed" "$r" "yes"
+grep -q 'test_db' "$CALLS" && r=reached || r=safe
+check "an unattached DATABASE volume is never touched" "$r" "safe"
+grep -q 'live_target' "$CALLS" && r=reached || r=safe
+check "a build-cache volume a container references is never touched" "$r" "safe"
+# No volume prune, no forced rm, no system prune (that would take stopped containers with it).
+grep -q -E 'volume prune|system prune|volume rm -f' "$CALLS" && r=reached || r=safe
+check "no blanket volume prune, no forced rm, no system prune" "$r" "safe"
+grep -q 'Going further' <<<"$out" && r=printed || r=none
+check "no manual follow-up section is printed" "$r" "none"
+
+# --volumes: the database volumes, only when asked by name
+: > "$CALLS"
+out="$(PATH="$TMP/bin:$PATH" HOME="$TMP/home" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" 2>&1)"
+grep -q 'kept  volume test_db_shard-1 .*aiworks gc --volumes' <<<"$out" && r=yes || r=no
+check "the bare report lists a database volume and names --volumes" "$r" "yes"
+grep -q 'reclaimable: .*GiB' <<<"$out" && ! grep -q 'would remove  volume test_db' <<<"$out" && r=out || r=in
+check "a database volume stays out of the reclaimable total" "$r" "out"
+: > "$CALLS"
+PATH="$TMP/bin:$PATH" HOME="$TMP/home" SUPERSET_HOME_DIR="$TMP/home/.paradev" bash "$GC" --volumes >/dev/null 2>&1
+grep -q '^docker volume rm test_db_shard-1$' "$CALLS" && r=yes || r=no
+check "--volumes removes an unattached database volume" "$r" "yes"
+grep -q -E 'live_target|svc_target|prune' "$CALLS" && r=reached || r=safe
+check "--volumes takes nothing attached and runs no prune" "$r" "safe"
 
 : > "$CALLS"
 out="$(DOCKER_DOWN=1 run_docker)"; rc=$?
@@ -242,6 +324,10 @@ check "scheduled job reaps orphans" "$r" "yes"
 # race two GCs over the same worktrees.
 grep -q -- '--dispatch' "$TMP/test.plist" && r=present || r=absent
 check "scheduled job does NOT duplicate the dispatch sweep" "$r" "absent"
+r=yes; for a in --artifacts --claude --caches --docker; do grep -q -- "<string>$a</string>" "$TMP/test.plist" || r=no; done
+check "scheduled job covers artifacts, Claude worktrees, caches and docker" "$r" "yes"
+grep -q -e '--volumes' -e '--force' "$TMP/test.plist" && r=present || r=absent
+check "scheduled job never takes database volumes and never forces" "$r" "absent"
 # An unattended run must never inherit the interactive 3-day default.
 grep -A1 -- '--idle-days' "$TMP/test.plist" | grep -q '<string>7</string>' && r=7 || r=other
 check "unattended idle threshold is the conservative 7d" "$r" "7"
@@ -249,7 +335,7 @@ grep -q 'homebrew' "$TMP/test.plist" && r=yes || r=no
 check "plist sets a PATH launchd can find the CLIs on" "$r" "yes"
 grep -q '\.paradev/bin' "$TMP/test.plist" && r=yes || r=no
 check "plist PATH reaches ~/.paradev/bin" "$r" "yes"
-cron_line 7 | grep -q -- '--orphans --artifacts --idle-days 7' && r=ok || r=bad
+cron_line 7 | grep -q -- '--orphans --artifacts --claude --caches --docker --idle-days 7' && r=ok || r=bad
 check "non-Darwin cron fallback line is well-formed" "$r" "ok"
 
 # ── the workspace CLI must be told --local: bare, it answers for cloud workspaces ──
