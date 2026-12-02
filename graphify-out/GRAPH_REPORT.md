@@ -1,18 +1,17 @@
-# Graph Report - workspace  (2026-11-14)
+# Graph Report - workspace  (2026-11-28)
 
 ## Corpus Check
-- 264 files · ~304,183 words
+- 269 files · ~308,429 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 67 file(s) not represented in the graph (top: .csv 52, (none) 7, .new 3)
-- WARNING: 67 of 331 files seen (20%) have no supported extractor and are missing from this graph entirely. It may look complete while representing only part of the codebase.
 
 ## Summary
-- 2714 nodes · 2586 edges · 239 communities (220 shown, 19 thin omitted)
+- 2748 nodes · 2618 edges · 246 communities (226 shown, 20 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `2c192962`
+- Built from commit: `94a6ff34`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -54,7 +53,7 @@
 - The load-test gate — equal-or-better, or it does not ship
 - Typography Specifications
 - The review ledger — a finding is raised once, and resolved visibly
-- How a dev-cycle run ends
+- Resuming a workflow after the config changed
 - Code minimalism is a plugin, scoped by agent, not a prompt
 - Logo Usage Rules
 - Component Specifications
@@ -73,7 +72,7 @@
 - Logo AI Prompt Engineering
 - A submodule pin needs a pushed commit, not a merge
 - The local Harness set drives sync, and sync never removes a projection
-- 0003-personal-runtime-config-overrides.md
+- Night Watch
 - n8n/README.md
 - Color Palette Management
 - CIP Deliverable Guide
@@ -81,7 +80,7 @@
 - UI Styling Skill
 - Tracker adapter
 - Workflow
-- wizard_scaffold.dart
+- 0026-a-ticket-is-a-record-not-a-transcript.md
 - Declared plugins install at project scope, and every copy is kept current
 - One workflow, one slash entry — authored scripts live under `.claude/workflows/src/`
 - tdd/SKILL.md
@@ -109,10 +108,16 @@
 - Triage MCPs cover every deployed environment; only production is gated
 - Triage MCP registration is project scope for Cursor and Codex
 - 4. Test scenarios
+- Night Watch playbook (template)
 - Brand Consistency Checklist
 - CIP Mockup Prompt Engineering
 - Color Semantics
 - Voice — spoken output and dictation
+- How a dev-cycle run ends
+- Tunnel sidecars (optional — for managed Postgres behind a VPC)
+- 0023-agent-harnesses-project-from-claude-canonical-source.md
+- Harness registry contract
+- VCS adapter
 - Interactive Debugger
 - Component library
 - stagehand — putting what the assistant touches on screen
@@ -253,9 +258,9 @@
 5. `Tailwind CSS Customization` - 14 edges
 6. `Tailwind CSS Utility Reference` - 14 edges
 7. `Business Requirements Document: App Launcher Logo` - 14 edges
-8. `Interactive Debugger` - 13 edges
-9. `Tailwind CSS Responsive Design` - 13 edges
-10. `aiworks-dispatch — Slack `@bot` → Paradev on-demand Claude` - 13 edges
+8. `aiworks-dispatch — Slack `@bot` → Paradev on-demand Claude` - 14 edges
+9. `Interactive Debugger` - 13 edges
+10. `Tailwind CSS Responsive Design` - 13 edges
 
 ## Surprising Connections (you probably didn't know these)
 - None detected - all connections are within the same source files.
@@ -263,7 +268,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (239 total, 19 thin omitted)
+## Communities (246 total, 20 thin omitted)
 
 ### Community 0 - "FeeedMe visual system — mood: **cozy**"
 Cohesion: 0.33
@@ -299,7 +304,7 @@ Nodes (4): Commit vs keep local, Gotchas, Obsidian — shared vault settings for
 
 ### Community 8 - "Thai register (address mode)"
 Cohesion: 0.05
-Nodes (33): Neither live file carries a comment, The workspace config files, Refinement (2026-07-17): `.md` is English, `.html` localizes, Rejected alternatives, Workspace output localization uses an English spine, not full translation, Consequences, Enforcement (four places, because a written-down rule gets forgotten), Rejected alternatives (+25 more)
+Nodes (39): Neither live file carries a comment, The workspace config files, Consequences, Headless workflows read config from a generated mirror, not the file, Rejected alternatives, Refinement (2026-07-17): `.md` is English, `.html` localizes, Rejected alternatives, Workspace output localization uses an English spine, not full translation (+31 more)
 
 ### Community 9 - "Codegraph keeps the code, graphify maps the prose"
 Cohesion: 0.10
@@ -362,16 +367,16 @@ Cohesion: 0.17
 Nodes (12): A fail-open this closed on the way past, Across invocations, Configuration, Related, The cost, stated plainly, The distinction, again, The hole converting these exposed, The one retraction (+4 more)
 
 ### Community 25 - "An agent hands off to itself before the ceiling"
-Cohesion: 0.20
-Nodes (8): An agent hands off to itself before the ceiling, Consequences, Context, Decision, A sealed subagent is relayed, not continued, Consequences, Context, Decision
+Cohesion: 0.13
+Nodes (13): An agent hands off to itself before the ceiling, Consequences, Context, Decision, A sealed subagent is relayed, not continued, Consequences, Context, Decision (+5 more)
 
 ### Community 26 - "The review loop does not halt on a finding"
 Cohesion: 0.22
 Nodes (9): Across invocations, Configuration, Related, The cost, stated plainly, The distinction the old code did not make, The review loop does not halt on a finding, The sanctioned "cannot", What each former halt became (+1 more)
 
 ### Community 27 - "scripts/db — deployed Postgres (staging + production), read-only"
-Cohesion: 0.13
-Nodes (14): Declaring a tunnel, Environments and targets, gost (shared SOCKS proxy), How it works, Port-in-use behaviour, Prerequisites, Repro seeding — `prod_repro_seed.py`, Safety model (layered) (+6 more)
+Cohesion: 0.22
+Nodes (8): Environments and targets, Repro seeding — `prod_repro_seed.py`, Safety model (layered), scripts/db — deployed Postgres (staging + production), read-only, Setup (one-time, per machine), Shards (optional), Tools, Verifying it
 
 ### Community 28 - "scripts/redis — production Redis, read-only"
 Cohesion: 0.20
@@ -398,8 +403,8 @@ Cohesion: 0.25
 Nodes (7): Context handoff — a subagent hands off to itself, is sealed, and is replaced, Knobs, The loop, The relay — who spawns the replacement, What the model cannot do, and what stands in for it, Why, Workflows — where this actually pays
 
 ### Community 34 - "Agent harnesses"
-Cohesion: 0.15
-Nodes (13): Adding Hermes, Agent compatibility contract, Agent harnesses, Commands, Harness registry contract, Interactive child-agent visibility, One canonical source, Projector interface (+5 more)
+Cohesion: 0.25
+Nodes (8): Adding Hermes, Agent compatibility contract, Agent harnesses, Commands, Interactive child-agent visibility, One canonical source, Setup, update, and doctor, Verification gate
 
 ### Community 35 - "The load-test gate — equal-or-better, or it does not ship"
 Cohesion: 0.25
@@ -413,9 +418,9 @@ Nodes (30): Accessibility, Base System, Best Practices, Clean & Modern, Common F
 Cohesion: 0.25
 Nodes (8): 1. The threads are the finding set, 2. The ledger rows record what a thread cannot, 3. Resolving is part of the fix, 4. Consequences for the first pass, 5. The approval tick is the review's last act — and its third record, 6. The loop does not halt on a finding — it records what it cannot close, The one thing a frozen gate does not outrank: a `Human:` directive, The review ledger — a finding is raised once, and resolved visibly
 
-### Community 38 - "How a dev-cycle run ends"
-Cohesion: 0.12
-Nodes (15): A person has to decide (not a failure, and no bound would help), How a dev-cycle run ends, It finished, It ran out of budget, It worked to a bound and recorded what it could not close, The shape to keep, The stops that remain, and why each is genuinely terminal, A resumed run keeps the base it started with (+7 more)
+### Community 38 - "Resuming a workflow after the config changed"
+Cohesion: 0.25
+Nodes (8): A resumed run keeps the base it started with, A run keeps its config; it must never keep its world, History, Never hand-edit the persisted script, One row is not a proof of progress, Resuming a workflow after the config changed, The rule, Two snapshots, not one
 
 ### Community 39 - "Code minimalism is a plugin, scoped by agent, not a prompt"
 Cohesion: 0.29
@@ -434,7 +439,7 @@ Cohesion: 0.07
 Nodes (28): Accordion, Alert, ARIA Labels, Checkbox and Radio, Color Contrast, Command Palette Navigation, Component-Specific Patterns, Dialog/Modal Navigation (+20 more)
 
 ### Community 43 - "A repo whose criteria already hold is finished, not stalled"
-Cohesion: 0.29
+Cohesion: 0.25
 Nodes (7): A repo whose criteria already hold is finished, not stalled, Related, The bar goes up, not down, Three places that read "finished" as "broken", What is deliberately NOT changed, What it does to the run, Why the empty-branch rule could not tell the difference
 
 ### Community 44 - "Plan automation"
@@ -450,8 +455,8 @@ Cohesion: 0.29
 Nodes (7): Configuration, Related, The build does not stop at the first partial, The cost, stated plainly, What the continuation is, and is not, What this does NOT make true, Why ADR 0027 missed it
 
 ### Community 47 - "Issue tracker conventions"
-Cohesion: 0.15
-Nodes (11): A ticket description is a short page, Consequences, Context, Decision, A description is a short page, A ticket is a record, not a transcript, Issue tracker conventions, Notes (+3 more)
+Cohesion: 0.29
+Nodes (7): A description is a short page, A ticket is a record, not a transcript, Issue tracker conventions, Notes, Status lifecycle, The adapter is the only entry point, This workspace's settings
 
 ### Community 48 - "Code minimalism (ponytail)"
 Cohesion: 0.29
@@ -489,9 +494,9 @@ Nodes (6): A submodule pin needs a pushed commit, not a merge, Related, Reorderi
 Cohesion: 0.33
 Nodes (5): Consequences, Context, Decision, Rejected, The local Harness set drives sync, and sync never removes a projection
 
-### Community 57 - "0003-personal-runtime-config-overrides.md"
-Cohesion: 0.25
-Nodes (6): Consequences, Headless workflows read config from a generated mirror, not the file, Rejected alternatives, Consequences, Personal config overrides apply at runtime only, never in the committed mirror, Rejected alternatives
+### Community 57 - "Night Watch"
+Cohesion: 0.15
+Nodes (11): Consequences, Context, Decision, The Night Watch script owns posting; the agent only returns a Verdict, Files (git-ignored, under `agent_logs/night-watch/`), Limits, Night Watch, Resolved cases (+3 more)
 
 ### Community 59 - "Color Palette Management"
 Cohesion: 0.08
@@ -517,9 +522,9 @@ Nodes (6): Description size cap, Layout, Notes / limitations, Setup, Tracker ada
 Cohesion: 0.08
 Nodes (23): Art Direction Styles (Reuse from Banner), Color & Contrast, Design Best Practices, HTML Design Rules, HTML Template Structure, Option A: Chrome Headless CLI (Recommended — zero dependencies), Option B: chrome-devtools skill, Option C: Playwright script (+15 more)
 
-### Community 65 - "wizard_scaffold.dart"
-Cohesion: 0.40
-Nodes (5): A ticket is a record, not a transcript, Related, Rules a writer must follow, The decision, What it was
+### Community 65 - "0026-a-ticket-is-a-record-not-a-transcript.md"
+Cohesion: 0.17
+Nodes (9): A ticket is a record, not a transcript, Related, Rules a writer must follow, The decision, What it was, A ticket description is a short page, Consequences, Context (+1 more)
 
 ### Community 66 - "Declared plugins install at project scope, and every copy is kept current"
 Cohesion: 0.20
@@ -629,6 +634,10 @@ Nodes (5): Alternatives rejected, Consequences, Context, Decision, Triage MCP re
 Cohesion: 0.11
 Nodes (18): 0. Prerequisites (one-time), 1. Configure `.env`, 2. Pre-flight, 3. Start the service, 4. Test scenarios, 5. Inspect state (Terminal 2), 6. Teardown, 7. Troubleshooting (+10 more)
 
+### Community 103 - "Night Watch playbook (template)"
+Cohesion: 0.18
+Nodes (10): 1. Environment, 2. Window, 3. Realms and checks, 4. Fixed rules, 5. Count rules, 6. Known routine, 7. Leads, 8. Re-authentication (+2 more)
+
 ### Community 104 - "Brand Consistency Checklist"
 Cohesion: 0.11
 Nodes (17): Audit Frequency, Brand Consistency Checklist, Channel Audit, Collateral, Colors, Common Issues, Email, Imagery (+9 more)
@@ -644,6 +653,26 @@ Nodes (17): Accent, Applying Semantic Tokens, Background & Foreground, Border & 
 ### Community 107 - "Voice — spoken output and dictation"
 Cohesion: 0.11
 Nodes (17): Anything above `terse` is the ROOT checkout's alone, Credentials, Dictation, For agents: every finished turn speaks — name your own line, How much it says — `chattiness`, It is inert unless three things are true, `max`, and why it is a different kind of level, Mute is an off switch, not a volume knob (+9 more)
+
+### Community 108 - "How a dev-cycle run ends"
+Cohesion: 0.29
+Nodes (7): A person has to decide (not a failure, and no bound would help), How a dev-cycle run ends, It finished, It ran out of budget, It worked to a bound and recorded what it could not close, The shape to keep, The stops that remain, and why each is genuinely terminal
+
+### Community 109 - "Tunnel sidecars (optional — for managed Postgres behind a VPC)"
+Cohesion: 0.33
+Nodes (6): Declaring a tunnel, gost (shared SOCKS proxy), How it works, Port-in-use behaviour, Prerequisites, Tunnel sidecars (optional — for managed Postgres behind a VPC)
+
+### Community 110 - "0023-agent-harnesses-project-from-claude-canonical-source.md"
+Cohesion: 0.40
+Nodes (3): Agent harnesses project from the Claude canonical source, Consequences, Considered options
+
+### Community 111 - "Harness registry contract"
+Cohesion: 0.40
+Nodes (5): Harness registry contract, Projector interface, The byte budget, The determinism rule, Workflow adapter interface
+
+### Community 112 - "VCS adapter"
+Cohesion: 0.40
+Nodes (4): Auth, Layout, Notes, VCS adapter
 
 ### Community 114 - "Interactive Debugger"
 Cohesion: 0.12
@@ -686,8 +715,8 @@ Cohesion: 0.13
 Nodes (14): AIDA (Attention-Interest-Desire-Action), Before-After-Bridge, Contrast Patterns, Copywriting Formulas, Core Formulas, Cost of Inaction, FAB (Features-Advantages-Benefits), Formula-to-Slide Mapping (+6 more)
 
 ### Community 147 - "aiworks-dispatch — Slack `@bot` → Superset on-demand Claude"
-Cohesion: 0.13
-Nodes (14): aiworks-dispatch — Slack `@bot` → Paradev on-demand Claude, Cost note, Layout, Logs, Prerequisites, Redis state, Routing to a specific agent — `agent:<name>`, Security (+6 more)
+Cohesion: 0.12
+Nodes (15): aiworks-dispatch — Slack `@bot` → Paradev on-demand Claude, Cost note, Following up a Night Watch post, Layout, Logs, Prerequisites, Redis state, Routing to a specific agent — `agent:<name>` (+7 more)
 
 ### Community 150 - "Banner Design - Multi-Format Creative Banner System"
 Cohesion: 0.14
@@ -718,8 +747,8 @@ Cohesion: 0.14
 Nodes (13): Card Styles, Component Variants, CSS Structures, Feature Grid (3 columns), Layout Decision Flow, Layout Patterns, Layout Selection by Use Case, Metric Styles (+5 more)
 
 ### Community 166 - "README.md"
-Cohesion: 0.11
-Nodes (15): Agent harnesses project from the Claude canonical source, Consequences, Considered options, 🚀 First run, 🔄 Keeping the tooling current, 📚 Learn more, 🗂️ Managing repos, ✅ Prerequisites (+7 more)
+Cohesion: 0.22
+Nodes (8): 🚀 First run, 🔄 Keeping the tooling current, 📚 Learn more, 🗂️ Managing repos, ✅ Prerequisites, 🔍 Production triage (optional), 🎫 Run a ticket, 📦 What's inside
 
 ### Community 168 - "update.md"
 Cohesion: 0.15
@@ -914,8 +943,8 @@ Cohesion: 0.25
 Nodes (7): How to Use, Must Use, Recommended, Rule Categories by Priority, Skip, UI/UX Pro Max - Design Intelligence, When to Apply
 
 ### Community 280 - "AI Workspace"
-Cohesion: 0.22
-Nodes (9): Agent harnesses, AI Workspace, Config, Language, Language, Orchestration, Providers, Releases (+1 more)
+Cohesion: 0.20
+Nodes (10): Agent harnesses, AI Workspace, Config, Language, Language, Night Watch, Orchestration, Providers (+2 more)
 
 ### Community 281 - "Cloud Monitoring triage shares the read-only identity, and owns its correctness contract"
 Cohesion: 0.22
@@ -1010,8 +1039,8 @@ Cohesion: 0.29
 Nodes (6): Attaching to a ticket, Config: the `diagrams:` block (default OFF), Diagram generation (ticket-clarification visuals), The backend: mermaid.ink / mermaid.live, Which diagram type to pick, Why this is gated at all
 
 ### Community 325 - "Observability adapter"
-Cohesion: 0.25
-Nodes (7): Base rate first, Metrics and dashboards, Notes, Observability adapter, Provider interface (`lib.sh`), Setup, Usage
+Cohesion: 0.22
+Nodes (8): Base rate first, Metrics and dashboards, Notes, Observability adapter, Provider interface (`lib.sh`), Setup, UI links, Usage
 
 ### Community 326 - "PDF adapter — HTML/Markdown → PDF (image + Mermaid illustrations)"
 Cohesion: 0.29
@@ -1146,15 +1175,17 @@ Cohesion: 0.50
 Nodes (3): Adding a self-hosted provider later, Backend: mermaid.ink / mermaid.live, Diagram adapter
 
 ## Knowledge Gaps
-- **19 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Working this workspace from Cursor` connect `Working this workspace from Cursor` to `cursor.md`?**
-  _High betweenness centrality (0.004) - this node is a cross-community bridge._
+- **Why does `Retro — a four-repo ticket that took seven `dev-cycle` invocations` connect `2. Root causes, and which are fixed` to `0026-a-ticket-is-a-record-not-a-transcript.md`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Should `During the session` be split into smaller, more focused modules?**
   _Cohesion score 0.11764705882352941 - nodes in this community are weakly interconnected._
+- **Why does `Agent harnesses` connect `Agent harnesses` to `0023-agent-harnesses-project-from-claude-canonical-source.md`, `Harness registry contract`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
 - **Should `Business Requirements Document: App Launcher Logo` be split into smaller, more focused modules?**
   _Cohesion score 0.06666666666666667 - nodes in this community are weakly interconnected._
 - **Should `Business Requirements Document: Splash Screen` be split into smaller, more focused modules?**
@@ -1162,6 +1193,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `BRD: Dashboard Page (Single Home, No Separate Landing)` be split into smaller, more focused modules?**
   _Cohesion score 0.1 - nodes in this community are weakly interconnected._
 - **Should `Thai register (address mode)` be split into smaller, more focused modules?**
-  _Cohesion score 0.05384615384615385 - nodes in this community are weakly interconnected._
-- **Should `Codegraph keeps the code, graphify maps the prose` be split into smaller, more focused modules?**
-  _Cohesion score 0.09523809523809523 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04609929078014184 - nodes in this community are weakly interconnected._

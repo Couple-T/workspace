@@ -840,21 +840,21 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1794626443.156036,
-    "seen": 1794628184.472508,
-    "ast_hash": "171d758ae3e9f90bdc8c68d3110c9c36",
+    "mtime": 1795848742.3835506,
+    "seen": 1795848746.20458,
+    "ast_hash": "2b7b39095b2d16ec77d3322b53ea2eee",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1794626443.156036,
-    "seen": 1794628184.472508,
-    "ast_hash": "171d758ae3e9f90bdc8c68d3110c9c36",
+    "mtime": 1795848742.3835506,
+    "seen": 1795848746.204581,
+    "ast_hash": "2b7b39095b2d16ec77d3322b53ea2eee",
     "semantic_hash": ""
   },
   "CONTEXT.md": {
-    "mtime": 1794626443.1562235,
-    "seen": 1794628184.472509,
-    "ast_hash": "561feb5b6f19ba114b32b198f52bdaf4",
+    "mtime": 1795848742.3840346,
+    "seen": 1795848746.204581,
+    "ast_hash": "c62e99142e1a6d8829f6b038780754d5",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1014,9 +1014,9 @@
     "semantic_hash": ""
   },
   "docs/agents/language.md": {
-    "mtime": 1786854795.3741395,
-    "seen": 1786927495.686091,
-    "ast_hash": "ff59aa7d7db4b5135182ad9d3cdaa37e",
+    "mtime": 1795848742.3856456,
+    "seen": 1795848746.204618,
+    "ast_hash": "7ccc8387c40244a64fe0f57b148f01b0",
     "semantic_hash": ""
   },
   "docs/agents/loadtest-gate.md": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "docs/agents/pii-provenance.md": {
-    "mtime": 1794626443.1604767,
-    "seen": 1794628184.472544,
-    "ast_hash": "c7544c7dc978a0020343a46fe6bac5fe",
+    "mtime": 1795848742.3878434,
+    "seen": 1795848746.2046201,
+    "ast_hash": "c5a48e7cdffd7f541fdb3e50df1a5107",
     "semantic_hash": ""
   },
   "docs/agents/plan-artifacts.md": {
@@ -1098,15 +1098,15 @@
     "semantic_hash": ""
   },
   "scripts/notify/README.md": {
-    "mtime": 1786762937.9181201,
-    "seen": 1786927495.6860979,
-    "ast_hash": "12d6b44b74c9e90e8155e2bcdd919db8",
+    "mtime": 1795848742.3911057,
+    "seen": 1795848746.204633,
+    "ast_hash": "1a8859ffbbd473fd48e6e764c4f7104a",
     "semantic_hash": ""
   },
   "scripts/observability/README.md": {
-    "mtime": 1791028275.2616448,
-    "seen": 1791087393.360818,
-    "ast_hash": "13f229c0d713d5d15e23bc8042c8b171",
+    "mtime": 1795848742.3933759,
+    "seen": 1795848746.2046342,
+    "ast_hash": "032f66aa171b31f1d9f460c476c37c96",
     "semantic_hash": ""
   },
   "scripts/pdf/README.md": {
@@ -1128,15 +1128,15 @@
     "semantic_hash": ""
   },
   "scripts/slack-dispatch/README.md": {
-    "mtime": 1794626443.165872,
-    "seen": 1794628184.472557,
-    "ast_hash": "4daa364c6e47b61843dc5577d8095966",
+    "mtime": 1795848742.3947093,
+    "seen": 1795848746.2046359,
+    "ast_hash": "7cf9aab8bf1583dd7d40be9ab60938c7",
     "semantic_hash": ""
   },
   "scripts/slack-dispatch/RUNBOOK.md": {
-    "mtime": 1794626443.1661427,
-    "seen": 1794628184.472558,
-    "ast_hash": "daa2ac22fcbd1ed0d61e0f4e8edd5f86",
+    "mtime": 1795848742.3950214,
+    "seen": 1795848746.2046368,
+    "ast_hash": "21e3e0891dbb7e460d987ece36d21091",
     "semantic_hash": ""
   },
   "scripts/stagehand/README.md": {
@@ -1446,9 +1446,9 @@
     "semantic_hash": ""
   },
   "docs/adr/0034-an-agent-hands-off-to-itself-before-the-ceiling.md": {
-    "mtime": 1790410743.0476043,
-    "seen": 1790476345.5324311,
-    "ast_hash": "d095046cfd4eab0eddab1d7976c51b76",
+    "mtime": 1795848742.3844771,
+    "seen": 1795848746.204601,
+    "ast_hash": "2e145a02e89884df29ffa3ef210a91c1",
     "semantic_hash": ""
   },
   "docs/adr/0035-declared-plugins-install-at-project-scope.md": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "docs/agents/context-handoff.md": {
-    "mtime": 1790410743.0480282,
-    "seen": 1790476345.5324328,
-    "ast_hash": "7ffcc8ade0fba33c5f81d8cc7c176897",
+    "mtime": 1795848742.3850608,
+    "seen": 1795848746.204611,
+    "ast_hash": "e973202d25e44381f02563a817a44e19",
     "semantic_hash": ""
   },
   "docs/agents/harnesses.md": {
@@ -1578,9 +1578,39 @@
     "semantic_hash": ""
   },
   "docs/agents/paradev.md": {
-    "mtime": 1794626443.1601372,
-    "seen": 1794628184.472543,
-    "ast_hash": "20019e92ca7ad29838e33f3c8170a79e",
+    "mtime": 1795848742.386017,
+    "seen": 1795848746.2046201,
+    "ast_hash": "7364f3ae0cd4fc2aa66d01139c6b7c98",
+    "semantic_hash": ""
+  },
+  "docs/adr/0047-the-night-watch-script-owns-posting.md": {
+    "mtime": 1795848742.3845425,
+    "seen": 1795848746.204609,
+    "ast_hash": "f7b6618f1e70b705859c3e875c7836e7",
+    "semantic_hash": ""
+  },
+  "docs/adr/0048-the-handoff-document-lives-inside-the-workspace.md": {
+    "mtime": 1795848742.3847034,
+    "seen": 1795848746.20461,
+    "ast_hash": "43a11dd19475880905e5bdd781d6e8b1",
+    "semantic_hash": ""
+  },
+  "scripts/night-watch/README.md": {
+    "mtime": 1795848742.388789,
+    "seen": 1795848746.204631,
+    "ast_hash": "66a3a4fec0084b0e561fdd61fde5c725",
+    "semantic_hash": ""
+  },
+  "scripts/night-watch/playbook.template.md": {
+    "mtime": 1795848742.3895657,
+    "seen": 1795848746.204632,
+    "ast_hash": "f8c10bcbbd8b9c0f555a2a3f84cd3fb5",
+    "semantic_hash": ""
+  },
+  "scripts/night-watch/prompt.md": {
+    "mtime": 1795848742.3896654,
+    "seen": 1795848746.204632,
+    "ast_hash": "856e24e8e59d69b8c78a4c6bf1e5a435",
     "semantic_hash": ""
   },
   "scripts/pdf/package-lock.json": {
